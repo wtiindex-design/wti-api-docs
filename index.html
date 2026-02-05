@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>WTI API Docs</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial; margin:0; background:#fff;}
+    header{position:sticky; top:0; background:#fff; border-bottom:1px solid #eee; padding:12px 16px; display:flex; gap:12px; align-items:center;}
+    header a{color:#111; text-decoration:none; font-weight:600;}
+    header a.small{font-weight:500; color:#444;}
+    main{max-width:980px; margin:0 auto; padding:20px 16px;}
+    .hint{color:#666; font-size:14px; margin:8px 0 0;}
+    .card{border:1px solid #eee; border-radius:12px; padding:16px; background:#fff;}
+    pre{background:#0b1020; color:#e6e6e6; padding:12px; border-radius:10px; overflow:auto;}
+    code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+    hr{border:0; border-top:1px solid #eee; margin:24px 0;}
+  </style>
+  <!-- Markdown renderer -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <header>
+    <a href="#readme" id="linkReadme">README</a>
+    <a href="#terms" class="small" id="linkTerms">TERMS</a>
+    <span class="hint" id="status"></span>
+  </header>
+
+  <main>
+    <div class="card" id="content">Loading...</div>
+  </main>
+
+<script>
+  async function loadMd(path) {
+    const res = await fetch(path, { cache: "no-store" });
+    if (!res.ok) throw new Error(`${path} not found (${res.status})`);
+    return await res.text();
+  }
+
+  async function render() {
+    const hash = (location.hash || "#readme").toLowerCase();
+    const status = document.getElementById("status");
+    const content = document.getElementById("content");
+
+    try {
+      status.textContent = "loading...";
+      const md = await loadMd(hash === "#terms" ? "TERMS.md" : "README.md");
+      content.innerHTML = marked.parse(md);
+      status.textContent = "";
+    } catch (e) {
+      content.innerHTML = "<pre><code>" + String(e) + "</code></pre>";
+      status.textContent = "error";
+    }
+  }
+
+  window.addEventListener("hashchange", render);
+  render();
+</script>
+</body>
+</html>
